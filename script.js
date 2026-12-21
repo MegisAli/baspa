@@ -118,6 +118,8 @@ ACTIONS.repeat = reprint;
 
 ACTIONS.undo = undo;
 
+ACTIONS.bench = bench;
+
 // ===== Вывод: табло, списки, строка замера, сообщение — готово =====
 function makeItem(order) {
   const li = document.createElement("li");
@@ -159,6 +161,42 @@ function makeRow(cells) {
     tr.append(td);
   });
   return tr;
+}
+
+function serveByShift(list) {
+  let steps = 0;
+
+  while (list.length > 0) {
+    steps += list.length;
+    list.shift();
+  }
+
+  return steps;
+}
+
+function serveByHead(list) {
+  let head = 0;
+  let steps = 0;
+
+  while (head < list.length) {
+    head += 1;
+    steps += 1;
+  }
+
+  return steps;
+}
+function bench() {
+  const orders = Array.from({ length: 1000 }, (_, i) => i + 1);
+
+  const shiftSteps = serveByShift([...orders]);
+  const headSteps = serveByHead([...orders]);
+
+  logBody.innerHTML = "";
+
+  logBody.append(makeRow(["shift", 1000, shiftSteps]));
+  logBody.append(makeRow(["head", 1000, headSteps]));
+
+  console.log(`1000 заказов: shift — ${shiftSteps} шагов, head — ${headSteps}`);
 }
 
 let toastTimer = 0;
