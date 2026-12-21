@@ -50,6 +50,8 @@ function addOrder(kind) {
 
   state.queue.push(order);
 
+  state.actions.push({ type: "add" });
+
   console.log(`Добавили ${order.code}, в очереди: ${state.queue.length}`);
 
   render();
@@ -66,6 +68,8 @@ function printNext() {
   state.now = order;
 
   state.printed.push(order);
+
+  state.actions.push({ type: "print" });
 
   console.log(`Печать ${order.code}, в очереди: ${state.queue.length}`);
 
@@ -84,11 +88,35 @@ function reprint() {
   console.log(`Повторная печать ${last.code}`);
 }
 
+function undo() {
+  const action = state.actions.pop();
+
+  if (action === undefined) {
+    console.log("Нечего отменять");
+    return;
+  }
+
+  if (action.type === "add") {
+    const order = state.queue.pop();
+    console.log(`Отменили добавление ${order.code}`);
+  }
+
+  if (action.type === "print") {
+    const order = state.printed.pop();
+    state.queue.unshift(order);
+    console.log(`Отменили печать ${order.code}`);
+  }
+
+  render();
+}
+
 ACTIONS.add = addOrder;
 
 ACTIONS.next = printNext;
 
 ACTIONS.repeat = reprint;
+
+ACTIONS.undo = undo;
 
 // ===== Вывод: табло, списки, строка замера, сообщение — готово =====
 function makeItem(order) {
