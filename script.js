@@ -45,6 +45,8 @@ const ACTION_NAMES = {
 };
 const ACTIONS = {};
 
+let autoTimer = null;
+
 function addOrder(kind) {
   const order = makeOrder(kind);
 
@@ -74,6 +76,24 @@ function printNext() {
   console.log(`Печать ${order.code}, в очереди: ${state.queue.length}`);
 
   render();
+}
+
+function autoPrint() {
+  if (autoTimer !== null) {
+    return;
+  }
+
+  autoTimer = setInterval(() => {
+    if (state.queue.length === 0) {
+      clearInterval(autoTimer);
+      autoTimer = null;
+
+      console.log("Очередь пуста — автопечать выключена");
+      return;
+    }
+
+    printNext();
+  }, 1500);
 }
 
 function reprint() {
@@ -119,6 +139,8 @@ ACTIONS.repeat = reprint;
 ACTIONS.undo = undo;
 
 ACTIONS.bench = bench;
+
+ACTIONS.auto = autoPrint;
 
 // ===== Вывод: табло, списки, строка замера, сообщение — готово =====
 function makeItem(order) {
