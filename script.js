@@ -65,14 +65,30 @@ function printNext() {
 
   state.now = order;
 
+  state.printed.push(order);
+
   console.log(`Печать ${order.code}, в очереди: ${state.queue.length}`);
 
   render();
 }
 
+function reprint() {
+  const last = state.printed[state.printed.length - 1];
+
+  if (last === undefined) {
+    console.log("Нет напечатанных заказов");
+    return;
+  }
+
+  showToast(`Еще раз: ${last.code}`);
+  console.log(`Повторная печать ${last.code}`);
+}
+
 ACTIONS.add = addOrder;
 
 ACTIONS.next = printNext;
+
+ACTIONS.repeat = reprint;
 
 // ===== Вывод: табло, списки, строка замера, сообщение — готово =====
 function makeItem(order) {
